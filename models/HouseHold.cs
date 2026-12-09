@@ -7,5 +7,6 @@ public class HouseHold
 {
     [Key]
     public int ID {get; set;}
-    public int INVITE_CODE {get; set;}
+    [Required]
+    public required string NAME {get; set;}
 }
