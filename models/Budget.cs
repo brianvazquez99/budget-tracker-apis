@@ -9,7 +9,6 @@ public class Budget
     public int ID {get;set;}
     public int HOUSEHOLD_ID {get;set;}
     public int CATEGORY_ID {get;set;}
-    public int MONTH {get;set;}
     public int LIMIT {get;set;}
     public string? NAME {get;set;}
 

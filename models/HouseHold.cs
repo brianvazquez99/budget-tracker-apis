@@ -9,4 +9,5 @@ public class HouseHold
     public int ID {get; set;}
     [Required]
     public required string NAME {get; set;}
+
 }
