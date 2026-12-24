@@ -22,7 +22,7 @@ public class CategoryService
 
         string sql = "SELECT ID, NAME from CATEGORY where HOUSEHOLD_ID = @householdId";
 
-        List<Category> categories = (await con.QueryAsync<Category>(sql, new {householdId})).ToList();
+        List<Category> categories = (await con.QueryAsync<Category>(sql, new {householdId})).AsList();
 
         return categories;
     }

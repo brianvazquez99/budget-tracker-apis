@@ -20,7 +20,7 @@ public class HouseHoldService
     {
         using SqliteConnection con =_dbservice.openConnection();
 
-        string sql = "SELECT NAME from HOUSEHOLD where HOUSEHOLD_ID = @householdId";
+        string sql = "SELECT NAME, ID from HOUSEHOLD where ID = @householdId";
 
         HouseHold household = (await con.QueryAsync<HouseHold>(sql, new {householdId})).FirstOrDefault();
 

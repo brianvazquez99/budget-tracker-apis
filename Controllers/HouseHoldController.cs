@@ -1,43 +1,106 @@
 using budget_tracker.models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace budget_tracker
+namespace budget_tracker;
+
+[Route("api/[controller]")]
+[ApiController]
+public class HouseHoldController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class HouseHoldController : ControllerBase
+    private readonly HouseHoldService _houseHoldService;
+    private readonly CategoryService _categoryService;
+    private readonly BudgetService _budgetService;
+    private readonly ExpenseService _expenseService;
+
+    public HouseHoldController(
+        HouseHoldService houseHoldService,
+        CategoryService categoryService,
+        BudgetService budgetService,
+        ExpenseService expenseService)
     {
-        private readonly HouseHoldService _houseHoldService;
-        private readonly CategoryService _categoryService;
+        _houseHoldService = houseHoldService;
+        _categoryService = categoryService;
+        _budgetService = budgetService;
+        _expenseService = expenseService;
+    }
 
-        public HouseHoldController(HouseHoldService houseHoldService, CategoryService categoryService)
-        {
-            _houseHoldService = houseHoldService;
-            _categoryService = categoryService;
-        }
+    [HttpGet("/House")]
+    public async Task<ActionResult<HouseHold>> GetHouse(int householdId)
+    {
+        var household = await _houseHoldService.getHouseHold(householdId);
 
-        [HttpGet("/House")]
-        public async Task<ActionResult<List<Category>>>GetHouseId(int householdId)
-        {
-            var categories = await _categoryService.GetCategories(householdId);
+        return household is null ? NotFound() : Ok(household);
+    }
 
-            return Ok(categories);
-        }
-        [HttpGet("/Categories")]
-        public async Task<ActionResult<List<Category>>>GetCategories(int householdId)
-        {
-            var categories = await _categoryService.GetCategories(householdId);
+    [HttpPost("/House")]
+    public async Task<ActionResult<int>> PostHouse(string name)
+    {
+        var householdId = await _houseHoldService.InsertHousehold(name);
 
-            return Ok(categories);
-        }
+        return Ok(householdId);
+    }
 
-        [HttpPost("/Category")]
-        public async Task<ActionResult<int>>PostCategory(Category category)
-        {
-            int catId = await _categoryService.InsertCategory(category);
+    [HttpGet("/Categories")]
+    public async Task<ActionResult<List<Category>>> GetCategories(int householdId)
+    {
+        var categories = await _categoryService.GetCategories(householdId);
 
-            return Ok(catId);
-        }
+        return Ok(categories);
+    }
+
+    [HttpPost("/Category")]
+    public async Task<ActionResult<int>> PostCategory(Category category)
+    {
+        var categoryId = await _categoryService.InsertCategory(category);
+
+        return Ok(categoryId);
+    }
+
+    [HttpGet("/Budgets")]
+    public async Task<ActionResult<List<Budget>>> GetBudgets(int categoryId)
+    {
+        var budgets = await _budgetService.GetBudgetByCategoryIDAsync(categoryId);
+
+        return Ok(budgets);
+    }
+
+    [HttpPost("/Budget")]
+    public async Task<IActionResult> PostBudget(Budget budget)
+    {
+        var result = await _budgetService.InsertBudgetAsync(budget);
+
+        return StatusCode(result.StatusCode, result);
+    }
+
+    [HttpPut("/Budget")]
+    public async Task<IActionResult> UpdateBudget(Budget budget)
+    {
+        var result = await _budgetService.updateBudgetAsync(budget);
+
+        return StatusCode(result.StatusCode, result);
+    }
+
+    [HttpGet("/Expenses")]
+    public async Task<ActionResult<List<Expense>>> GetExpenses(int categoryId)
+    {
+        var expenses = await _expenseService.GetExpenseByCategoryIDAsync(categoryId);
+
+        return Ok(expenses);
+    }
+
+    [HttpPost("/Expense")]
+    public async Task<IActionResult> PostExpense(Expense expense)
+    {
+        var result = await _expenseService.InsertExpenseAsync(expense);
+
+        return StatusCode(result.StatusCode, result);
+    }
+
+    [HttpPut("/Expense")]
+    public async Task<IActionResult> UpdateExpense(Expense expense)
+    {
+        var result = await _expenseService.updateExpenseAsync(expense);
+
+        return StatusCode(result.StatusCode, result);
     }
 }

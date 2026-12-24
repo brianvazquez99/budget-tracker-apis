@@ -21,11 +21,11 @@ public class BudgetService
     {
         using SqliteConnection con = _dbservice.openConnection();
 
-        string sql = @"SELECT ID, HOUSEHOLD_ID, CATEGORY_ID, NAME, LIMIT
+        string sql = @"SELECT ID, CATEGORY_ID, NAME, LIMIT
         from BUDGET
         WHERE CATEGORY_ID = @categoryId";
 
-        List<Budget> budget = (await con.QueryAsync<Budget>(sql, new {categoryId})).ToList();
+        List<Budget> budget = (await con.QueryAsync<Budget>(sql, new {categoryId})).AsList();
 
         return budget;
     }
@@ -35,8 +35,8 @@ public class BudgetService
         using SqliteConnection con = _dbservice.openConnection();
 
         const string sql = """
-            INSERT INTO BUDGET (HOUSEHOLD_ID, CATEGORY_ID, NAME, "LIMIT")
-            VALUES (@HOUSEHOLD_ID, @CATEGORY_ID, @NAME, @LIMIT)
+            INSERT INTO BUDGET ( CATEGORY_ID, NAME, "LIMIT")
+            VALUES (@CATEGORY_ID, @NAME, @LIMIT)
             RETURNING ID;
             """;
         try
@@ -44,24 +44,26 @@ public class BudgetService
             int budgetId = await con.QuerySingleAsync<int>(sql, budget);
 
             _logger.LogInformation(
-                "Created budget {BudgetId} for household {HouseholdId} and category {CategoryId}.",
+                "Created budget {BudgetId} for category {CategoryId}.",
                 budgetId,
-                budget.HOUSEHOLD_ID,
                 budget.CATEGORY_ID);
 
-            return new OperationResult(true, "Budget created successfully.");
+            return new OperationResult(
+                true,
+                "Budget created successfully.",
+                StatusCode: 201);
         }
         catch (Exception ex)
         {
             _logger.LogError(
                 ex,
-                "Failed to create budget for household {HouseholdId} and category {CategoryId}.",
-                budget.HOUSEHOLD_ID,
+                "Failed to create budget for {CategoryId}.",
                 budget.CATEGORY_ID);
 
             return new OperationResult(
                 false,
-                "The budget could not be created. Please try again.");
+                "The budget could not be created. Please try again.",
+                StatusCode: 500);
         }
 
     }
@@ -87,11 +89,17 @@ public class BudgetService
                     "Could not update budget {BudgetId} because it was not found.",
                     budget.ID);
 
-                return new OperationResult(false, "The budget was not found.");
+                return new OperationResult(
+                    false,
+                    "The budget was not found.",
+                    StatusCode: 404);
             }
 
             _logger.LogInformation("Updated budget {BudgetId}.", budget.ID);
-            return new OperationResult(true, "Budget updated successfully.");
+            return new OperationResult(
+                true,
+                "Budget updated successfully.",
+                StatusCode: 200);
         }
         catch (Exception ex)
         {
@@ -102,7 +110,8 @@ public class BudgetService
 
             return new OperationResult(
                 false,
-                "The budget could not be updated. Please try again.");
+                "The budget could not be updated. Please try again.",
+                StatusCode: 500);
         }
     }
 }

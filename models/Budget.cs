@@ -7,9 +7,8 @@ public class Budget
 {
     [Key]
     public int ID {get;set;}
-    public int HOUSEHOLD_ID {get;set;}
     public int CATEGORY_ID {get;set;}
     public int LIMIT {get;set;}
-    public string? NAME {get;set;}
+    public required string NAME {get;set;}
 
 }
